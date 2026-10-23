@@ -58,8 +58,6 @@ import com.itextpdf.styledxmlparser.node.IStylesContainer;
 import com.itextpdf.styledxmlparser.resolver.resource.ResourceResolver;
 import com.itextpdf.styledxmlparser.util.CssVariableUtil;
 import com.itextpdf.styledxmlparser.util.StyleUtil;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -70,6 +68,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Default implementation of the {@link ICssResolver} interface.
@@ -347,6 +347,7 @@ public class DefaultCssResolver implements ICssResolver {
                         CssStyleSheet styleSheet = CssStyleSheetParser.parse(styleData, resourceResolver.getBaseUri());
                         styleSheet = wrapStyleSheetInMediaQueryIfNecessary(element, styleSheet);
                         cssStyleSheet.appendCssStyleSheet(styleSheet);
+                        // TODO DEVSIX-10371 throw functionality event here
                     }
                 } else if (CssUtils.isStyleSheetLink(element)) {
                     String styleSheetUri = element.getAttribute(AttributeConstants.HREF);

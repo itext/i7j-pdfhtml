@@ -22,6 +22,8 @@
  */
 package com.itextpdf.html2pdf.attach.impl.tags;
 
+import com.itextpdf.commons.actions.EventManager;
+import com.itextpdf.html2pdf.actions.events.PdfHtmlFunctionalityEvent;
 import com.itextpdf.html2pdf.attach.ITagWorker;
 import com.itextpdf.html2pdf.attach.ProcessorContext;
 import com.itextpdf.layout.IPropertyContainer;
@@ -42,6 +44,8 @@ public class DisplayGridTagWorker extends DivTagWorker {
      */
     public DisplayGridTagWorker(IElementNode element, ProcessorContext context) {
         super(element, context, new GridContainer());
+        EventManager.getInstance().onEvent(
+                PdfHtmlFunctionalityEvent.createDisplayGridFunctionalityEvent(context.getSequenceIdHandler().getSequenceId()));
     }
 
     /**

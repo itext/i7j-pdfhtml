@@ -31,7 +31,11 @@ import com.itextpdf.forms.form.element.IPlaceholderable;
 import com.itextpdf.html2pdf.ConverterProperties;
 import com.itextpdf.html2pdf.ProcessorContextCreator;
 import com.itextpdf.html2pdf.actions.events.PdfHtmlProductEvent;
-import com.itextpdf.html2pdf.attach.*;
+import com.itextpdf.html2pdf.attach.DocumentTreeUtil;
+import com.itextpdf.html2pdf.attach.IDocumentTreeJob;
+import com.itextpdf.html2pdf.attach.IHtmlProcessor;
+import com.itextpdf.html2pdf.attach.ITagWorker;
+import com.itextpdf.html2pdf.attach.ProcessorContext;
 import com.itextpdf.html2pdf.attach.impl.layout.HtmlDocument;
 import com.itextpdf.html2pdf.attach.impl.layout.HtmlDocumentRenderer;
 import com.itextpdf.html2pdf.attach.impl.layout.RunningElementContainer;
@@ -183,8 +187,9 @@ public class DefaultHtmlProcessor implements IHtmlProcessor {
         final SequenceId sequenceId = new SequenceId();
         EventManager.getInstance().onEvent(PdfHtmlProductEvent.createConvertHtmlEvent(sequenceId,
                 context.getMetaInfoContainer().getMetaInfo()));
-
         context.reset();
+        context.getSequenceIdHandler().setSequenceId(sequenceId);
+
         initContext(root);
         IElementNode html = findHtmlNode(root);
         IElementNode body = findBodyNode(root);
@@ -220,8 +225,9 @@ public class DefaultHtmlProcessor implements IHtmlProcessor {
     public Document processDocument(INode root, PdfDocument pdfDocument) {
         EventManager.getInstance().onEvent(PdfHtmlProductEvent.createConvertHtmlEvent(
                 pdfDocument.getDocumentIdWrapper(), context.getMetaInfoContainer().getMetaInfo()));
-
         context.reset(pdfDocument);
+        context.getSequenceIdHandler().setSequenceId(pdfDocument.getDocumentIdWrapper());
+
         if (!context.hasFonts()) {
             throw new Html2PdfException(Html2PdfException.FONT_PROVIDER_CONTAINS_ZERO_FONTS);
         }

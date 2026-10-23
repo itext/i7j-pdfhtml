@@ -22,6 +22,8 @@
  */
 package com.itextpdf.html2pdf.attach.impl.tags;
 
+import com.itextpdf.commons.actions.EventManager;
+import com.itextpdf.html2pdf.actions.events.PdfHtmlFunctionalityEvent;
 import com.itextpdf.html2pdf.attach.ITagWorker;
 import com.itextpdf.html2pdf.attach.ProcessorContext;
 import com.itextpdf.html2pdf.attach.util.AccessiblePropHelper;
@@ -69,6 +71,8 @@ public class DisplayFlexTagWorker implements ITagWorker, IDisplayAware {
         inlineHelper = new WaitingInlineElementsHelper(styles == null ? null : styles.get(CssConstants.WHITE_SPACE),
                 styles == null ? null : styles.get(CssConstants.TEXT_TRANSFORM));
         AccessiblePropHelper.trySetLangAttribute(flexContainer, element);
+        EventManager.getInstance().onEvent(
+                PdfHtmlFunctionalityEvent.createDisplayFlexFunctionalityEvent(context.getSequenceIdHandler().getSequenceId()));
     }
 
     @Override

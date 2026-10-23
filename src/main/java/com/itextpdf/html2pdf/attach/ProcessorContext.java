@@ -30,6 +30,7 @@ import com.itextpdf.html2pdf.attach.impl.HtmlMetaInfoContainer;
 import com.itextpdf.html2pdf.attach.impl.LabelContext;
 import com.itextpdf.html2pdf.attach.impl.LinkContext;
 import com.itextpdf.html2pdf.attach.impl.OutlineHandler;
+import com.itextpdf.html2pdf.attach.impl.SequenceIdHandler;
 import com.itextpdf.html2pdf.css.apply.ICssApplierFactory;
 import com.itextpdf.html2pdf.css.apply.impl.DefaultCssApplierFactory;
 import com.itextpdf.html2pdf.css.resolve.CssContext;
@@ -169,6 +170,8 @@ public class ProcessorContext {
      */
     private boolean continuousContainerEnabled;
 
+    private SequenceIdHandler sequenceIdHandler = new SequenceIdHandler();
+
     /**
      * Instantiates a new {@link ProcessorContext} instance.
      *
@@ -228,6 +231,18 @@ public class ProcessorContext {
         for (Class<?> clazz : converterProperties.getDependenciesClasses()) {
             diContainer.register(clazz, converterProperties.getDependencySupplier(clazz).get());
         }
+    }
+
+    /**
+     * Gets the instance of {@link SequenceIdHandler}.
+     *
+     * <p>
+     * Only for internal usage.
+     *
+     * @return the instance of {@link SequenceIdHandler}
+     */
+    public SequenceIdHandler getSequenceIdHandler() {
+        return sequenceIdHandler;
     }
 
     /**
@@ -464,6 +479,7 @@ public class ProcessorContext {
         this.tempFonts = null;
         this.outlineHandler.reset();
         this.processingInlineSvg = false;
+        this.sequenceIdHandler = new SequenceIdHandler();
     }
 
     /**

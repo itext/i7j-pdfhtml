@@ -44,4 +44,7 @@ public class Html2PdfProperty {
 
     /** The Constant CAPITALIZE_ELEMENT indicates if an inline element needs to be capitalized. */
     public static final int CAPITALIZE_ELEMENT = PROPERTY_START + 5;
+
+    /** The Constant INLINE_BLOCK indicates whether an element is an inline block. */
+    public static final int INLINE_BLOCK = PROPERTY_START + 6;
 }

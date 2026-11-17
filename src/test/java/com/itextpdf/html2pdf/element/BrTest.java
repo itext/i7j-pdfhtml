@@ -85,7 +85,6 @@ public class BrTest extends ExtendedHtmlConversionITextTest {
     }
 
     @Test
-    // TODO DEVSIX-6070 <br> tag create too much space with a small font size
     public void brSmallFontSizeTest() throws IOException, InterruptedException {
         convertToPdfAndCompare("brSmallFontSize", sourceFolder, destinationFolder);
     }

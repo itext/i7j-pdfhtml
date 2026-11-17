@@ -188,8 +188,6 @@ public class VerticalTextMinMaxWidthTest extends ExtendedHtmlConversionITextTest
     }
 
     @Test
-    @LogMessages(messages = {
-            @LogMessage(messageTemplate = IoLogMessageConstant.FONT_PROPERTY_MUST_BE_PDF_FONT_OBJECT)})
     public void vertMinMaxFlexColumnDirectionTest() throws IOException, InterruptedException {
         convertToPdfAndCompare("vertMinMaxFlexColumnDirection", SOURCE_FOLDER, DESTINATION_FOLDER);
     }

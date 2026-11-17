@@ -33,7 +33,10 @@ import java.util.List;
 
 /**
  * Wrapper for the {@code span} element.
+ *
+ * @deprecated Not used
  */
+@Deprecated
 public class SpanWrapper implements IWrapElement {
 
     /** The children of the span element. */

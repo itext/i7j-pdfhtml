@@ -29,6 +29,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -103,10 +104,17 @@ public final class TextDecorationApplierUtil {
         //      text-decoration-style: solid solid
         final boolean onlyKeepParentProperties = shouldOnlyKeepParentProperties(node);
         final List<List<String>> data = new ArrayList<>();
+        final IElementNode parent = (IElementNode) node.parentNode();
         for (final SupportedTextDecoration supportedTextDecoration : SUPPORTED_TEXT_DECORATION_PROPERTIES) {
             final List<String> currentValues = parseTokenIntoList(node, supportedTextDecoration.getPropertyName());
-            final List<String> parentValues = parseTokenIntoList((IElementNode) node.parentNode(),
-                    supportedTextDecoration.getPropertyName());
+            List<String> parentValues = parseTokenIntoList(parent, supportedTextDecoration.getPropertyName());
+            // The decoration color is locked to the color of the element that establishes it.
+            // Resolve 'currentcolor' in the parent's decoration-color
+            // to the parent's computed 'color' before propagating, so that descendants with a
+            // different 'color' don't reevaluate it with their own color.
+            if (CommonCssConstants.TEXT_DECORATION_COLOR.equals(supportedTextDecoration.getPropertyName())) {
+                parentValues = resolveCurrentColor(parentValues, parent);
+            }
             final List<String> properties = new ArrayList<>(parentValues);
             data.add(properties);
             if (currentValues.isEmpty() || onlyKeepParentProperties) {
@@ -195,6 +203,21 @@ public final class TextDecorationApplierUtil {
         return currentValuesParsed.get(indexProperty).length - 1 > i
                 ? currentValuesParsed.get(indexProperty)[i]
                 : currentValuesParsed.get(indexProperty)[currentValuesParsed.get(indexProperty).length - 1];
+    }
+
+    private static List<String> resolveCurrentColor(List<String> values, IElementNode parentNode) {
+        Map<String, String> parentStyles = parentNode.getStyles();
+        String parentColor = parentStyles != null ? parentStyles.get(CommonCssConstants.COLOR) : null;
+        if (parentColor == null) {
+            return values;
+        }
+
+        List<String> resolved = new ArrayList<>(values.size());
+        for (String val : values) {
+            resolved.add(CommonCssConstants.CURRENTCOLOR.equals(val) ? parentColor : val);
+        }
+
+        return resolved;
     }
 
     private static final class SupportedTextDecoration {

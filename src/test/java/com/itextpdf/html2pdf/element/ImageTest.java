@@ -121,7 +121,7 @@ public class ImageTest extends ExtendedHtmlConversionITextTest {
     }
 
     @Test
-    // TODO: DEVSIX-2485
+    // TODO: DEVSIX-10417 - Nested spans improvements
     public void imageInSpanTest() throws IOException, InterruptedException {
         convertToPdfAndCompare("imageInSpan", SOURCE_FOLDER, DESTINATION_FOLDER);
     }

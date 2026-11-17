@@ -24,7 +24,6 @@ package com.itextpdf.html2pdf.css.w3c.css21.linebox;
 
 import com.itextpdf.html2pdf.css.w3c.W3CCssTest;
 
-//TODO: update cmp file after DEVSIX-2485 will be fixed
 public class InlineBox001Test extends W3CCssTest {
     @Override
     protected String getHtmlFileName() {

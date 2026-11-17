@@ -24,6 +24,7 @@ package com.itextpdf.html2pdf.element;
 
 import com.itextpdf.html2pdf.HtmlConverter;
 import com.itextpdf.commons.utils.MessageFormatUtil;
+import com.itextpdf.io.util.UrlUtil;
 import com.itextpdf.kernel.pdf.PdfDocument;
 import com.itextpdf.kernel.pdf.PdfWriter;
 import com.itextpdf.kernel.utils.CompareTool;
@@ -54,6 +55,8 @@ public class SpanTest extends ExtendedITextTest {
         String cmpFile = sourceFolder + MessageFormatUtil.format("cmp_spanTest{0}.pdf", testIndex);
         String diff = MessageFormatUtil.format("diff{0}_", testIndex);
         HtmlConverter.convertToPdf(new File(htmlFile), new File(pdfFile));
+
+        System.out.println("html: " + UrlUtil.getNormalizedFileUriString(htmlFile) + "\n");
         Assertions.assertNull(new CompareTool().compareByContent(pdfFile, cmpFile, destinationFolder, diff));
     }
 
@@ -71,6 +74,7 @@ public class SpanTest extends ExtendedITextTest {
         } else {
             HtmlConverter.convertToPdf(new File(htmlFile), new File(pdfFile));
         }
+        System.out.println("html: " + UrlUtil.getNormalizedFileUriString(htmlFile) + "\n");
         Assertions.assertNull(new CompareTool().compareByContent(pdfFile, cmpFile, destinationFolder, diff));
     }
 
@@ -109,7 +113,7 @@ public class SpanTest extends ExtendedITextTest {
     }
 
     @Test
-    //TODO DEVSIX-2485: Margins-applying currently doesn't work in html way for spans inside other spans.
+    // TODO: DEVSIX-10417 - Nested spans improvements
     public void spanTest07() throws IOException, InterruptedException {
         testWithSuffix("07");
     }
@@ -187,39 +191,77 @@ public class SpanTest extends ExtendedITextTest {
     }
 
     @Test
-    //TODO DEVSIX-2485: Border-applying currently doesn't work in html way for spans inside other spans.
     public void spanBorderDottedInsideSolidSpanTest() throws IOException, InterruptedException {
         test("spanBorderDottedInsideSolidSpan");
     }
 
     @Test
-    //TODO DEVSIX-2485: Border-applying currently doesn't work in html way for spans inside other spans.
     public void spanBorderNoneInsideDoubleSpanTest() throws IOException, InterruptedException {
         test("spanBorderNoneInsideDoubleSpan");
     }
 
     @Test
-    //TODO DEVSIX-2485: Border-applying currently doesn't work in html way for spans inside other spans.
     public void spanBorderMixedInsideSolidSpanTest() throws IOException, InterruptedException {
         test("spanBorderMixedInsideSolidSpan");
     }
 
 
     @Test
-    //TODO DEVSIX-2485: Margins-applying currently doesn't work in html way for spans inside other spans.
+    // TODO: DEVSIX-10417 - Nested spans improvements
     public void spanMarginRightInsideSpanTest() throws IOException, InterruptedException {
         test("spanMarginRightInsideSpan");
     }
 
     @Test
-    //TODO DEVSIX-2485: Margins-applying currently doesn't work in html way for spans inside other spans.
     public void spanMarginLeftInsideSpanTest() throws IOException, InterruptedException {
         test("spanMarginLeftInsideSpanTest");
     }
 
     @Test
-    //TODO DEVSIX-2485: Margins-applying currently doesn't work in html way for spans inside other spans.
+    // TODO: DEVSIX-10417 - Nested spans improvements
     public void spanMarginLeftInsideRightSpanTest() throws IOException, InterruptedException {
         test("spanMarginLeftInsideRightSpan");
+    }
+
+    @Test
+    public void fontColorTest() throws IOException, InterruptedException {
+        test("fontColor");
+    }
+
+    @Test
+    public void floatRightTest() throws IOException, InterruptedException {
+        test("floatRight");
+    }
+
+    @Test
+    public void spanBorderWithInlineBlockChildTest() throws IOException, InterruptedException {
+        test("spanBorderWithInlineBlockChild");
+    }
+
+    @Test
+    public void spanInlineBlockOutlineTest() throws IOException, InterruptedException {
+        test("spanInlineBlockOutline");
+    }
+
+    @Test
+    public void spanInlineBlockOpacityTest() throws IOException, InterruptedException {
+        test("spanInlineBlockOpacity");
+    }
+
+    @Test
+    public void spanInlineBlockPaddingTopTest() throws IOException, InterruptedException {
+        test("spanInlineBlockPaddingTop");
+    }
+
+    @Test
+    // TODO: DEVSIX-9924 - pdfHTML: 'position: absolute' for 'display: block' elements
+    //  inside the inline-context mustn't break the text flow
+    public void absBlockInsideInlineContextTest() throws IOException, InterruptedException {
+        test("absBlockInsideInlineContext");
+    }
+
+    @Test
+    public void spanVerticalAlignInsideDivTest() throws IOException, InterruptedException {
+        test("spanVerticalAlignInsideDiv");
     }
 }

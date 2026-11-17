@@ -91,7 +91,7 @@ public class OverflowWrapTest extends ExtendedITextTest {
     }
 
     @Test
-    // TODO DEVSIX-2482
+    // TODO DEVSIX-10417 - Nested spans improvements
     public void overflowWrapAndFloatTest() throws IOException, InterruptedException {
         HtmlConverter.convertToPdf(new File(sourceFolder + "overflowWrapAndFloat.html"),
                 new File(destinationFolder + "overflowWrapAndFloat.pdf"));

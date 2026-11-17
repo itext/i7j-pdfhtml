@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>spanWordSpacingNormalResetsParent</title>
+<style>
+body {
+    font-family: Times;
+    font-size: 14px;
+    margin: 12px;
+}
+.label {
+    font-size: 10px;
+    color: #555555;
+    margin: 10px 0 2px 0;
+}
+.row {
+    border: 1px dotted #999999;
+    padding: 4px;
+}
+</style>
+</head>
+<body>
+<div class="label">Parent word-spacing 20px, child resets word-spacing to normal (child words must not inherit 20px)</div>
+<div class="row"><span style="word-spacing: 20px">one two <span style="word-spacing: normal">three four</span> five six</span></div>
+<div class="label">Parent word-spacing 20px, child resets with normal and nests a grandchild (no spacing at any depth)</div>
+<div class="row"><span style="word-spacing: 20px">one <span style="word-spacing: normal">two <span>three</span> four</span> five</span></div>
+</body>
+</html>

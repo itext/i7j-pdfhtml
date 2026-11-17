@@ -281,8 +281,7 @@ public class AbsolutePositionTest extends ExtendedHtmlConversionITextTest {
 
     @Test
     @LogMessages(messages = {
-            @LogMessage(messageTemplate = IoLogMessageConstant.OCCUPIED_AREA_HAS_NOT_BEEN_INITIALIZED),
-            @LogMessage(messageTemplate = IoLogMessageConstant.FONT_PROPERTY_MUST_BE_PDF_FONT_OBJECT, count = 2)
+            @LogMessage(messageTemplate = IoLogMessageConstant.OCCUPIED_AREA_HAS_NOT_BEEN_INITIALIZED)
     })
     public void absPosOnInlineTextTest() throws IOException, InterruptedException {
         convertToPdfAndCompare("absPosOnInlineText", SOURCE_FOLDER, DESTINATION_FOLDER);

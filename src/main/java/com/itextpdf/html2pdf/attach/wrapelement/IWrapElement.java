@@ -23,7 +23,7 @@
 package com.itextpdf.html2pdf.attach.wrapelement;
 
 /**
- * Interface for all the element wrapper classes (such as SpanWrapper, TableWrapper,...).
+ * Interface for all the element wrapper classes (such as TableWrapper,...).
  */
 public interface IWrapElement {
 }

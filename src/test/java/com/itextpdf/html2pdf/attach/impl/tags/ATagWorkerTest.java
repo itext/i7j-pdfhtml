@@ -81,4 +81,15 @@ public class ATagWorkerTest extends ExtendedHtmlConversionITextTest {
         HtmlConverter.convertToPdf(new FileInputStream(SOURCE_FOLDER + "aTagHrefLocalFileLink.html"), pdf, properties);
         Assertions.assertNull(new CompareTool().compareByContent(DESTINATION_FOLDER + "aTagHrefLocalFileLink.pdf", SOURCE_FOLDER + "cmp_aTagHrefLocalFileLink.pdf", DESTINATION_FOLDER, "diff12_"));
     }
+
+    @Test
+    public void aTagNestedSpanTest() throws IOException, InterruptedException {
+
+        ConverterProperties properties = new ConverterProperties();
+        PdfWriter writer = new PdfWriter(DESTINATION_FOLDER + "aTagNestedSpan.pdf");
+        PdfDocument pdf = new PdfDocument(writer);
+
+        HtmlConverter.convertToPdf(new FileInputStream(SOURCE_FOLDER + "aTagNestedSpan.html"), pdf, properties);
+        Assertions.assertNull(new CompareTool().compareByContent(DESTINATION_FOLDER + "aTagNestedSpan.pdf", SOURCE_FOLDER + "cmp_aTagNestedSpan.pdf", DESTINATION_FOLDER));
+    }
 }

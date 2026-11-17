@@ -24,7 +24,7 @@ package com.itextpdf.html2pdf.css.w3c.css21.linebox;
 
 import com.itextpdf.html2pdf.css.w3c.W3CCssTest;
 
-//TODO: update cmp pdf after fix DEVSIX-2485 (nesting in span)
+// TODO: DEVSIX-10417 - Nested spans improvements
 public class LineHeight124Test extends W3CCssTest {
     @Override
     protected String getHtmlFileName() {

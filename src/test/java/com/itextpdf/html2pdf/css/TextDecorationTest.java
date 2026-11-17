@@ -65,7 +65,6 @@ public class TextDecorationTest extends ExtendedHtmlConversionITextTest {
     }
 
     @Test
-    // TODO DEVSIX-2532
     public void textDecoration05Test() throws IOException, InterruptedException {
         convertToPdfAndCompare("textDecorationTest05", SOURCE_FOLDER, DESTINATION_FOLDER);
     }

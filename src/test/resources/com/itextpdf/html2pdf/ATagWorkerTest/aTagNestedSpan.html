@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Floated and transformed block inside a link inside a nested span</title>
+    <style>
+        body { font-family: Helvetica; font-size: 12pt; }
+        .float-box {
+            display: inline-block;
+            float: left;
+            width: 200px;
+            height: 60px;
+            background-color: #ffe27a;
+            border: 2px solid #b8860b;
+            margin-right: 10px;
+        }
+        .transformed-box {
+            display: inline-block;
+            transform: rotate(10deg);
+            background-color: #9ad5ff;
+            padding: 6px;
+        }
+    </style>
+</head>
+<body>
+    <a href="#x"><span><div class="float-box">Floated block inside a nested span</div></span></a>
+    <p>Paragraph text that should wrap around the floated box on its right side. Lorem ipsum dolor sit amet,
+        consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+
+    <a href="#y"><span><div class="transformed-box">Rotated block inside a nested span</div></span></a>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Float right and span element order cases</title>
+    <style>
+        body { font-family: Helvetica; font-size: 12pt; }
+        p { border-bottom: 1px dashed #999; padding-bottom: 4px; }
+        .label { color: #666; }
+    </style>
+</head>
+<body>
+
+    <!-- Case 1: two right-floated spans placed directly in p.
+         Expected: A1 is the rightmost, B1 is to its left. -->
+    <p><span class="label">1 direct:</span> <span style="float:right">A1</span><span style="float:right">B1</span></p>
+
+    <!-- Case 2: the same two right floats, wrapped in a plain span.
+         Expected: same positions as case 1 (A2 rightmost, B2 to its left). -->
+    <p><span class="label">2 nested in plain span:</span> <span><span style="float:right">A2</span><span style="float:right">B2</span></span></p>
+
+    <!-- Case 3: a right-floated span with two plain children.
+         Expected: B3 is the rightmost, A3 is to its left (the right-floated span reverses its content). -->
+    <p><span class="label">3 right span, direct children:</span> x <span style="float:right"><span>A3</span><span>B3</span></span></p>
+
+    <!-- Case 4: same as case 3 but the children are one level deeper.
+         Expected: same positions as case 3 (B4 rightmost, A4 to its left). -->
+    <p><span class="label">4 right span, nested children:</span> x <span style="float:right"><span><span>A4</span><span>B4</span></span></span></p>
+
+    <!-- Case 5: a plain sibling before a right-floated span that has two children.
+         Expected: C5 is on the left, then B5 is rightmost, A5 is to its left of B5 (the sibling keeps its place). -->
+    <p><span class="label">5 sibling before right span:</span> <span><span>C5</span><span style="float:right"><span>A5</span><span>B5</span></span></span></p>
+
+    <!-- Case 6: right-floated span containing a right-floated span that has two children (double reversal).
+         Each span reverses its own elements, so the inner reversal and the outer reversal together put A6
+         rightmost and B6 to its left. Before the per-span change the outer span reversed the flat list once,
+         which put B6 rightmost. Decide which order you expect. -->
+    <p><span class="label">6 right span in right span:</span> x <span style="float:right"><span style="float:right"><span>A6</span><span>B6</span></span></span></p>
+
+    <!-- Case 7: right-floated span with two children, inside a link (the ATagWorker path).
+         Expected: same positions as case 3 (B7 rightmost, A7 to its left). The link must still work. -->
+    <p><span class="label">7 right span inside link:</span> x <a href="#target7"><span style="float:right"><span>A7</span><span>B7</span></span></a></p>
+
+    <!-- Case 8: left-floated span with two children (control: no reversal expected).
+         Expected: A8 is on the left, B8 to its right. -->
+    <p><span class="label">8 left span (control):</span> x <span style="float:left"><span>A8</span><span>B8</span></span> y</p>
+
+    <p id="target7"><span class="label">Link target for case 7.</span></p>
+
+</body>
+</html>

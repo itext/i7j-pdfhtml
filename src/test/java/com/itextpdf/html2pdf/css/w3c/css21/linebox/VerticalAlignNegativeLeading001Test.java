@@ -24,7 +24,6 @@ package com.itextpdf.html2pdf.css.w3c.css21.linebox;
 
 import com.itextpdf.html2pdf.css.w3c.W3CCssTest;
 
-// TODO DEVSIX-3757, DEVSIX-2485 update cmp file after completing the ticket
 public class VerticalAlignNegativeLeading001Test extends W3CCssTest {
     @Override
     protected String getHtmlFileName() {

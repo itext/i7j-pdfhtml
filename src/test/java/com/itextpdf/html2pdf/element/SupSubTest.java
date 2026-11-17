@@ -62,13 +62,12 @@ public class SupSubTest extends ExtendedITextTest {
     }
 
     @Test
-    // TODO: update cmp file after DEVSIX-6193 will be fixed
+    // TODO: update cmp file after DEVSIX-3757 will be fixed
     public void supWithTopVerticalAlignForImageTest() throws IOException, InterruptedException {
         runTest("supWithTopVerticalAlignForImage");
     }
 
     @Test
-    // TODO: update cmp file after DEVSIX-6193 will be fixed
     public void supWithTopVerticalAlignForLinkTest() throws IOException, InterruptedException {
         runTest("supWithTopVerticalAlignForLink");
     }

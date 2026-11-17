@@ -140,6 +140,7 @@ public class DisplayTest extends ExtendedHtmlConversionITextTest {
     }
 
     @Test
+    // TODO: DEVSIX-1961 - Support vertical alignment css property for inline blocks and tables
     public void displayTable10Test() throws IOException, InterruptedException {
         convertToPdfAndCompare("display_table10", SOURCE_FOLDER, DESTINATION_FOLDER);
     }

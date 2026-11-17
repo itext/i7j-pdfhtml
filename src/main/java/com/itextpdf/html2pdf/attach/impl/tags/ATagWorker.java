@@ -30,12 +30,14 @@ import com.itextpdf.html2pdf.html.AttributeConstants;
 import com.itextpdf.layout.IPropertyContainer;
 import com.itextpdf.layout.element.Div;
 import com.itextpdf.layout.element.IBlockElement;
+import com.itextpdf.layout.element.IElement;
 import com.itextpdf.layout.properties.FloatPropertyValue;
 import com.itextpdf.layout.properties.Property;
 import com.itextpdf.layout.properties.Transform;
 import com.itextpdf.styledxmlparser.node.IElementNode;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 
@@ -61,41 +63,43 @@ public class ATagWorker extends SpanTagWorker {
     public void processEnd(IElementNode element, ProcessorContext context) {
         super.processEnd(element, context);
 
+        List<IPropertyContainer> elements = getAllElements();
         String url = element.getAttribute(AttributeConstants.HREF);
         if (url != null) {
             String anchorLink = element.getAttribute(AttributeConstants.HREF);
             String baseUri = context.getBaseUri();
             String modifiedUrl = ATagUtil.resolveAnchorLink(anchorLink, baseUri);
-            for (int i = 0; i < getAllElements().size(); i++) {
-                if (getAllElements().get(i) instanceof RunningElement) {
+
+            for (IPropertyContainer containerElement : elements) {
+                if (containerElement instanceof RunningElement) {
                     continue;
                 }
-                if (getAllElements().get(i) instanceof IBlockElement) {
+                if (containerElement instanceof IBlockElement) {
                     Div simulatedDiv = new Div();
-                    Transform cssTransform = getAllElements().get(i).<Transform>getProperty(Property.TRANSFORM);
+                    Transform cssTransform = containerElement.<Transform>getProperty(Property.TRANSFORM);
                     if (cssTransform != null) {
-                        getAllElements().get(i).deleteOwnProperty(Property.TRANSFORM);
+                        containerElement.deleteOwnProperty(Property.TRANSFORM);
                         simulatedDiv.setProperty(Property.TRANSFORM, cssTransform);
                     }
-                    FloatPropertyValue floatPropVal = getAllElements().get(i).<FloatPropertyValue>getProperty(Property.FLOAT);
+                    FloatPropertyValue floatPropVal = containerElement.<FloatPropertyValue>getProperty(Property.FLOAT);
                     if (floatPropVal != null) {
-                        getAllElements().get(i).deleteOwnProperty(Property.FLOAT);
+                        containerElement.deleteOwnProperty(Property.FLOAT);
                         simulatedDiv.setProperty(Property.FLOAT, floatPropVal);
                     }
-                    simulatedDiv.add((IBlockElement) getAllElements().get(i));
-                    String display = childrenDisplayMap.remove(getAllElements().get(i));
+                    simulatedDiv.add((IBlockElement) containerElement);
+                    String display = childrenDisplayMap.remove(containerElement);
                     if (display != null) {
                         childrenDisplayMap.put(simulatedDiv, display);
                     }
-                    getAllElements().set(i, simulatedDiv);
+                    getSpan().replaceChild((IElement) containerElement, simulatedDiv);
                 }
-                LinkHelper.applyLinkAnnotation(getAllElements().get(i), modifiedUrl, context, element);
+                LinkHelper.applyLinkAnnotation(containerElement, modifiedUrl, context, element);
             }
         }
 
-        if (!getAllElements().isEmpty()) {
+        if (!elements.isEmpty()) {
             String name = element.getAttribute(AttributeConstants.NAME);
-            IPropertyContainer firstElement = getAllElements().get(0);
+            IPropertyContainer firstElement = elements.get(0);
             Set<Object> existingDestinations = firstElement.<Set<Object>>getProperty(Property.DESTINATION);
             if (existingDestinations == null) {
                 existingDestinations = new HashSet<>();

@@ -27,12 +27,12 @@ import com.itextpdf.html2pdf.attach.ProcessorContext;
 import com.itextpdf.html2pdf.attach.impl.layout.Html2PdfProperty;
 import com.itextpdf.html2pdf.attach.util.AccessiblePropHelper;
 import com.itextpdf.html2pdf.attach.util.WaitingInlineElementsHelper;
-import com.itextpdf.html2pdf.attach.wrapelement.SpanWrapper;
 import com.itextpdf.html2pdf.css.CssConstants;
 import com.itextpdf.layout.IPropertyContainer;
 import com.itextpdf.layout.element.IBlockElement;
 import com.itextpdf.layout.element.IElement;
 import com.itextpdf.layout.element.ILeafElement;
+import com.itextpdf.html2pdf.attach.impl.layout.Span;
 import com.itextpdf.layout.element.Text;
 import com.itextpdf.layout.tagging.IAccessibleElement;
 import com.itextpdf.styledxmlparser.node.IElementNode;
@@ -48,19 +48,13 @@ import java.util.Map;
  */
 public class SpanTagWorker implements ITagWorker, IDisplayAware {
 
-    /** The span wrapper. */
-    SpanWrapper spanWrapper;
+    /** The layout level span element that holds the children in tree form. */
+    private final Span span;
 
     // TODO DEVSIX-2445. Ideally, this should be refactored. For now, I don't see a beautiful way
     //  of passing this information to other workers.
     // Also, we probably should wait a bit until the display support is more or less stable
     Map<IPropertyContainer, String> childrenDisplayMap = new HashMap<>();
-
-    /** A list of elements belonging to the span. */
-    private List<IPropertyContainer> elements;
-
-    /** The own leaf elements. */
-    private List<IPropertyContainer> ownLeafElements = new ArrayList<>();
 
     /** The helper object for waiting inline elements. */
     private WaitingInlineElementsHelper inlineHelper;
@@ -78,7 +72,7 @@ public class SpanTagWorker implements ITagWorker, IDisplayAware {
      * @param context the processor context
      */
     public SpanTagWorker(IElementNode element, ProcessorContext context) {
-        spanWrapper = new SpanWrapper();
+        span = new Span();
         Map<String, String> styles = element.getStyles();
         inlineHelper = new WaitingInlineElementsHelper(styles == null ? null : styles.get(CssConstants.WHITE_SPACE), styles == null ? null : styles.get(CssConstants.TEXT_TRANSFORM));
         display = styles == null ? null : styles.get(CssConstants.DISPLAY);
@@ -90,13 +84,12 @@ public class SpanTagWorker implements ITagWorker, IDisplayAware {
      */
     @Override
     public void processEnd(IElementNode element, ProcessorContext context) {
-        if (inlineHelper.getWaitingLeaves().isEmpty() && spanWrapper.getElements().isEmpty()) {
+        if (inlineHelper.getWaitingLeaves().isEmpty() && span.getChildren().isEmpty()) {
             inlineHelper.add("");
         }
         flushInlineHelper();
-        elements = spanWrapper.getElements();
 
-        for (IPropertyContainer elem : elements) {
+        for (IPropertyContainer elem : span.getElements()) {
             if (elem instanceof IAccessibleElement) {
                 AccessiblePropHelper.trySetLangAttribute((IAccessibleElement) elem, element);
             }
@@ -120,21 +113,21 @@ public class SpanTagWorker implements ITagWorker, IDisplayAware {
         IPropertyContainer element = childTagWorker.getElementResult();
         if (element instanceof ILeafElement) {
             flushInlineHelper();
-            spanWrapper.add((ILeafElement) element);
-            ownLeafElements.add(element);
+            span.add((ILeafElement) element);
             return true;
         } else if (childTagWorker instanceof SpanTagWorker) {
             flushInlineHelper();
-            spanWrapper.add(((SpanTagWorker) childTagWorker).spanWrapper);
+            span.add(((SpanTagWorker) childTagWorker).span);
             childrenDisplayMap.putAll(((SpanTagWorker) childTagWorker).childrenDisplayMap);
             return true;
-        } else if (childTagWorker.getElementResult() instanceof IBlockElement) {
+        } else if (element instanceof IBlockElement) {
             if (childTagWorker instanceof IDisplayAware) {
                 String display = ((IDisplayAware) childTagWorker).getDisplay();
-                childrenDisplayMap.put(childTagWorker.getElementResult(), display);
+                childrenDisplayMap.put(element, display);
+                element.setProperty(Html2PdfProperty.INLINE_BLOCK, CssConstants.INLINE_BLOCK.equals(display));
             }
             flushInlineHelper();
-            spanWrapper.add((IBlockElement) childTagWorker.getElementResult());
+            span.add((IBlockElement) element);
             return true;
         }
 
@@ -147,16 +140,35 @@ public class SpanTagWorker implements ITagWorker, IDisplayAware {
      * @return a list of elements
      */
     public List<IPropertyContainer> getAllElements() {
-        return elements;
+        return span.getElements();
     }
 
     /**
      * Gets the span's own leaf elements.
      *
      * @return the own leaf elements
+     *
+     * @deprecated use {@link #getAllElements()} instead.
      */
+    @Deprecated
     public List<IPropertyContainer> getOwnLeafElements() {
+        List<IPropertyContainer> ownLeafElements = new ArrayList<>();
+        for (IElement child : span.getChildren()) {
+            if (child instanceof ILeafElement) {
+                ownLeafElements.add(child);
+            }
+        }
+
         return ownLeafElements;
+    }
+
+    /**
+     * Returns the {@link Span} layout element that this worker built.
+     *
+     * @return the span element
+     */
+    public Span getSpan() {
+        return span;
     }
 
     /* (non-Javadoc)
@@ -164,7 +176,7 @@ public class SpanTagWorker implements ITagWorker, IDisplayAware {
      */
     @Override
     public IPropertyContainer getElementResult() {
-        return null;
+        return getSpan();
     }
 
     /* (non-Javadoc)
@@ -183,13 +195,18 @@ public class SpanTagWorker implements ITagWorker, IDisplayAware {
     }
 
     /**
-     * Flushes the waiting leaf elements.
+     * Flushes the waiting leaf elements into the span tree.
      */
     private void flushInlineHelper() {
         Collection<IElement> waitingLeaves = inlineHelper.getWaitingLeaves();
         setCapitalizeProperty(waitingLeaves);
-        spanWrapper.addAll(waitingLeaves);
-        ownLeafElements.addAll(waitingLeaves);
+        for (IElement leaf : waitingLeaves) {
+            if (leaf instanceof ILeafElement) {
+                span.add((ILeafElement) leaf);
+            } else if (leaf instanceof IBlockElement) {
+                span.add((IBlockElement) leaf);
+            }
+        }
         inlineHelper.clearWaitingLeaves();
     }
 

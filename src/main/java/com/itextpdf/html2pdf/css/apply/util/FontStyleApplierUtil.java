@@ -31,6 +31,7 @@ import com.itextpdf.kernel.colors.ColorConstants;
 import com.itextpdf.kernel.pdf.canvas.PdfCanvasConstants.LineCapStyle;
 import com.itextpdf.layout.IPropertyContainer;
 import com.itextpdf.layout.element.Paragraph;
+import com.itextpdf.html2pdf.attach.impl.layout.Span;
 import com.itextpdf.layout.element.Text;
 import com.itextpdf.layout.properties.BaseDirection;
 import com.itextpdf.layout.properties.HorizontalAlignment;
@@ -214,21 +215,33 @@ public final class FontStyleApplierUtil {
         }
 
         String letterSpacing = cssProps.get(CssConstants.LETTER_SPACING);
-        if (letterSpacing != null && !CssConstants.NORMAL.equals(letterSpacing)) {
-            UnitValue letterSpacingValue = CssDimensionParsingUtils.parseLengthValueToPt(letterSpacing, em, rem);
-            //TODO DEVSIX-4723 Remove null check, should be already processed properly in case unset value
-            if (letterSpacingValue != null && letterSpacingValue.isPointValue()) {
-                element.setProperty(Property.CHARACTER_SPACING, letterSpacingValue.getValue());
+        if (letterSpacing != null) {
+            if (CommonCssConstants.NORMAL.equals(letterSpacing)) {
+                // Explicitly set 0 for "normal" so that the layout level cascade (Span.resolve)
+                // can propagate this value to leaf Text nodes and protect them from an outer span's
+                // non-zero letter-spacing overwriting the inner span's reset.
+                element.setProperty(Property.CHARACTER_SPACING, 0F);
             } else {
-                // browsers ignore values in percents
+                UnitValue letterSpacingValue = CssDimensionParsingUtils.parseLengthValueToPt(letterSpacing, em, rem);
+                //TODO DEVSIX-4723 Remove null check, should be already processed properly in case unset value
+                if (letterSpacingValue != null && letterSpacingValue.isPointValue()) {
+                    element.setProperty(Property.CHARACTER_SPACING, letterSpacingValue.getValue());
+                } else {
+                    // browsers ignore values in percents
+                }
             }
         }
 
         String wordSpacing = cssProps.get(CssConstants.WORD_SPACING);
         if (wordSpacing != null) {
-            UnitValue wordSpacingValue = CssDimensionParsingUtils.parseLengthValueToPt(wordSpacing, em, rem);
-            if (wordSpacingValue != null) {
-                if (wordSpacingValue.isPointValue()) {
+            if (CommonCssConstants.NORMAL.equals(wordSpacing)) {
+                // Explicitly set 0 for "normal" so that the layout level cascade (Span.resolve)
+                // can propagate this value to leaf Text nodes and protect them from an outer span's
+                // non-zero word-spacing overwriting the inner span's reset.
+                element.setProperty(Property.WORD_SPACING, 0F);
+            } else {
+                UnitValue wordSpacingValue = CssDimensionParsingUtils.parseLengthValueToPt(wordSpacing, em, rem);
+                if (wordSpacingValue != null && wordSpacingValue.isPointValue()) {
                     element.setProperty(Property.WORD_SPACING, wordSpacingValue.getValue());
                 } else {
                     // browsers ignore values in percents
@@ -271,7 +284,7 @@ public final class FontStyleApplierUtil {
     }
 
     private static void checkIfVerticalWritingModeSupported(ProcessorContext context, IPropertyContainer element) {
-        if (!(element instanceof Paragraph || element instanceof Text)
+        if (!(element instanceof Paragraph || element instanceof Text || element instanceof Span)
                 && !loggedVerticalIssues.get(context).contains(element.getClass())) {
             loggedVerticalIssues.get(context).add(element.getClass());
             logger.warn(MessageFormatUtil.format(

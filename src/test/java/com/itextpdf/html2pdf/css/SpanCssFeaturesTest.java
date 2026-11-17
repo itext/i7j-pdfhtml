@@ -192,6 +192,11 @@ public class SpanCssFeaturesTest extends ExtendedHtmlConversionITextTest {
     }
 
     @Test
+    public void spanWordSpacingNormalResetsParentTest() throws IOException, InterruptedException {
+        convertToPdfAndCompare("spanWordSpacingNormalResetsParent", SOURCE_FOLDER, DESTINATION_FOLDER);
+    }
+
+    @Test
     public void spanLineBoxHeightMixedChildrenTest() throws IOException, InterruptedException {
         convertToPdfAndCompare("spanLineBoxHeightMixedChildren", SOURCE_FOLDER, DESTINATION_FOLDER);
     }

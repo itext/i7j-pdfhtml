@@ -149,9 +149,9 @@ public class ProcessorContext {
     private PdfDocument pdfDocument;
 
     /**
-     * PDF/A conformance from {@link ConverterProperties} instance.
+     * PDF conformance from {@link ConverterProperties} instance, used when there is no {@link PdfDocument}.
      */
-    private final PdfConformance pdfAConformanceFromProperties;
+    private final PdfConformance pdfConformanceFromProperties;
 
     /**
      * The Processor meta info
@@ -225,7 +225,7 @@ public class ProcessorContext {
         formFieldNameResolver = new FormFieldNameResolver();
         radioCheckResolver = new RadioCheckResolver();
         immediateFlush = converterProperties.isImmediateFlush();
-        pdfAConformanceFromProperties = new PdfConformance(converterProperties.getPdfAConformance());
+        pdfConformanceFromProperties = converterProperties.getPdfConformance();
         processingInlineSvg = false;
         continuousContainerEnabled = converterProperties.isContinuousContainerEnabled();
         for (Class<?> clazz : converterProperties.getDependenciesClasses()) {
@@ -287,7 +287,7 @@ public class ProcessorContext {
      * @return the {@link PdfConformance}
      */
     public PdfConformance getConformance() {
-        return pdfDocument == null ? pdfAConformanceFromProperties : pdfDocument.getConformance();
+        return pdfDocument == null ? pdfConformanceFromProperties : pdfDocument.getConformance();
     }
 
     /**

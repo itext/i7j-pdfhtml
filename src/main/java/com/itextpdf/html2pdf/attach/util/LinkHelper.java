@@ -43,6 +43,8 @@ import com.itextpdf.layout.IPropertyContainer;
 import com.itextpdf.layout.properties.Property;
 import com.itextpdf.layout.tagging.IAccessibleElement;
 import com.itextpdf.styledxmlparser.node.IElementNode;
+import com.itextpdf.styledxmlparser.node.INode;
+import com.itextpdf.styledxmlparser.node.ITextNode;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -57,6 +59,8 @@ import java.util.List;
 public class LinkHelper {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(LinkHelper.class);
+
+    private static final String WHITESPACE_REGEX = "\\s+";
 
     /**
      * Creates a new {@link LinkHelper} class.
@@ -99,7 +103,11 @@ public class LinkHelper {
                 String altDescription = ((IAccessibleElement) container)
                         .getAccessibilityProperties()
                         .getAlternateDescription();
-                if (altDescription != null) {
+                // PDF/UA requires link annotations to have contents, fall back on the link text.
+                if (altDescription == null && context.getConformance().isPdfUA()) {
+                    altDescription = getTextContent(element);
+                }
+                if (altDescription != null && !altDescription.isEmpty()) {
                     linkAnnotation.setContents(altDescription);
                 }
 
@@ -115,6 +123,22 @@ public class LinkHelper {
                     accessibilityProperties.setNamespace(new PdfNamespace(StandardNamespaces.PDF_1_7));
                 }
                 accessibilityProperties.setRole(role);
+            }
+        }
+    }
+
+    private static String getTextContent(INode node) {
+        StringBuilder text = new StringBuilder();
+        appendTextContent(node, text);
+        return text.toString().replaceAll(WHITESPACE_REGEX, " ").trim();
+    }
+
+    private static void appendTextContent(INode node, StringBuilder text) {
+        for (INode child : node.childNodes()) {
+            if (child instanceof ITextNode) {
+                text.append(((ITextNode) child).wholeText());
+            } else {
+                appendTextContent(child, text);
             }
         }
     }

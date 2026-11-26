@@ -30,11 +30,14 @@ import com.itextpdf.io.source.ByteArrayOutputStream;
 import com.itextpdf.kernel.exceptions.PdfException;
 import com.itextpdf.kernel.pdf.PdfAConformance;
 import com.itextpdf.kernel.pdf.PdfConformance;
+import com.itextpdf.kernel.pdf.PdfDocument;
+import com.itextpdf.kernel.pdf.PdfReader;
 import com.itextpdf.kernel.pdf.PdfUAConformance;
 import com.itextpdf.kernel.pdf.PdfVersion;
 import com.itextpdf.kernel.pdf.PdfWriter;
 import com.itextpdf.kernel.pdf.WellTaggedPdfConformance;
 import com.itextpdf.kernel.pdf.WriterProperties;
+import com.itextpdf.kernel.pdf.annot.PdfAnnotation;
 import com.itextpdf.kernel.utils.CompareTool;
 import com.itextpdf.pdfua.exceptions.PdfUAExceptionMessageConstants;
 import com.itextpdf.pdfua.logs.PdfUALogMessageConstants;
@@ -52,6 +55,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import java.io.ByteArrayInputStream;
 import java.io.FileInputStream;
 import java.io.IOException;
 
@@ -320,6 +324,51 @@ public class HtmlConverterWithConformanceTest extends ExtendedITextTest {
         });
         Assertions.assertEquals(Html2PdfLogMessageConstant.PDF_A_AND_PDF_UA_CONFORMANCE_CANNOT_BE_USED_TOGETHER,
                 e.getMessage());
+    }
+
+    @Test
+    public void linkWithoutTitlePdfUA1Test() throws IOException {
+        String html = "<html lang=\"en\"><body><a href=\"https://example.com\">Example\n   <b>link</b></a></body></html>";
+        ConverterProperties converterProperties = new ConverterProperties();
+        converterProperties.setPdfUAConformance(PdfUAConformance.PDF_UA_1);
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+
+        HtmlConverter.convertToPdf(html, new PdfWriter(outputStream), converterProperties);
+
+        try (PdfDocument document = new PdfDocument(new PdfReader(new ByteArrayInputStream(
+                outputStream.toByteArray())))) {
+            PdfAnnotation annotation = document.getFirstPage().getAnnotations().get(0);
+            Assertions.assertEquals("Example link", annotation.getContents().toUnicodeString());
+        }
+    }
+
+    @Test
+    public void linkWithTitlePdfUA1KeepsTitleAsContentsTest() throws IOException {
+        String html = "<html lang=\"en\"><body><a href=\"https://example.com\" title=\"Title\">link</a></body></html>";
+        ConverterProperties converterProperties = new ConverterProperties();
+        converterProperties.setPdfUAConformance(PdfUAConformance.PDF_UA_1);
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+
+        HtmlConverter.convertToPdf(html, new PdfWriter(outputStream), converterProperties);
+
+        try (PdfDocument document = new PdfDocument(new PdfReader(new ByteArrayInputStream(
+                outputStream.toByteArray())))) {
+            PdfAnnotation annotation = document.getFirstPage().getAnnotations().get(0);
+            Assertions.assertEquals("Title", annotation.getContents().toUnicodeString());
+        }
+    }
+
+    @Test
+    public void linkWithoutTitleWithoutConformanceHasNoContentsTest() throws IOException {
+        String html = "<a href=\"https://example.com\">link</a>";
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+
+        HtmlConverter.convertToPdf(html, new PdfWriter(outputStream));
+
+        try (PdfDocument document = new PdfDocument(new PdfReader(new ByteArrayInputStream(
+                outputStream.toByteArray())))) {
+            Assertions.assertNull(document.getFirstPage().getAnnotations().get(0).getContents());
+        }
     }
 
     private void convertToUaAndCheckCompliance(PdfConformance conformance, String sourceHtml, String fileName,

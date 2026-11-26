@@ -85,6 +85,14 @@ public class Html2ElementsTest extends ExtendedITextTest {
     }
 
     @Test
+    public void htmlToElementsWithPdfALevelAConformanceTest() {
+        ConverterProperties converterProperties = new ConverterProperties();
+        converterProperties.setPdfAConformance(PdfAConformance.PDF_A_2A);
+        List<IElement> lst = HtmlConverter.convertToElements("<p>Hello world!</p>", converterProperties);
+        Assertions.assertEquals(1, lst.size());
+    }
+
+    @Test
     public void htmlToElementsTest01() {
         String html = "<p>Hello world!</p>";
         List<IElement> lst = HtmlConverter.convertToElements(html);

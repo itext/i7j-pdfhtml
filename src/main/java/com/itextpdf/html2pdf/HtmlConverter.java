@@ -492,7 +492,9 @@ public class HtmlConverter {
         if ((isWtpdfDocument || isPdfUADocument) && properties.getOutlineHandler() == null) {
             properties.setOutlineHandler(OutlineHandler.createStandardHandler());
         }
-        if (properties.getPdfAConformance() != null && "A".equals(properties.getPdfAConformance().getLevel())) {
+        // There is no document when converting to elements, the target document is responsible for tagging then.
+        if (document != null && properties.getPdfAConformance() != null
+                && "A".equals(properties.getPdfAConformance().getLevel())) {
             document.setTagged();
         }
 

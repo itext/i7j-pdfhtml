@@ -32,6 +32,7 @@ import com.itextpdf.html2pdf.actions.data.PdfHtmlProductData;
 public final class PdfHtmlFunctionalityEvent extends AbstractProductFunctionalityITextEvent {
     private static final String DISPLAY_FLEX_FUNCTIONALITY_NAME = "CSS 'flex' style";
     private static final String DISPLAY_GRID_FUNCTIONALITY_NAME = "CSS 'grid' style";
+    private static final String TAG_STYLE_FUNCTIONALITY_NAME = "HTML 'style' tag";
     private static final String FUNCTIONALITIES_INFORMATION =
             "some HTML/CSS capabilities aren't available in markdown2pdf";
 
@@ -59,5 +60,16 @@ public final class PdfHtmlFunctionalityEvent extends AbstractProductFunctionalit
      */
     public static PdfHtmlFunctionalityEvent createDisplayGridFunctionalityEvent(SequenceId sequenceId) {
         return new PdfHtmlFunctionalityEvent(sequenceId, DISPLAY_GRID_FUNCTIONALITY_NAME, FUNCTIONALITIES_INFORMATION);
+    }
+
+    /**
+     * Creates an HTML 'style' tag event which is associated with a general identifier.
+     *
+     * @param sequenceId is an identifier associated with the event
+     *
+     * @return the HTML 'style' tag event
+     */
+    public static PdfHtmlFunctionalityEvent createTagStyleFunctionalityEvent(SequenceId sequenceId) {
+        return new PdfHtmlFunctionalityEvent(sequenceId, TAG_STYLE_FUNCTIONALITY_NAME, FUNCTIONALITIES_INFORMATION);
     }
 }

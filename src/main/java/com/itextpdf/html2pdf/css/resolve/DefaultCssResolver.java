@@ -22,6 +22,9 @@
  */
 package com.itextpdf.html2pdf.css.resolve;
 
+import com.itextpdf.commons.actions.EventManager;
+import com.itextpdf.commons.actions.sequence.SequenceId;
+import com.itextpdf.html2pdf.actions.events.PdfHtmlFunctionalityEvent;
 import com.itextpdf.html2pdf.attach.ProcessorContext;
 import com.itextpdf.html2pdf.css.CssConstants;
 import com.itextpdf.html2pdf.css.apply.util.CounterProcessorUtil;
@@ -107,7 +110,7 @@ public class DefaultCssResolver implements ICssResolver {
      */
     public DefaultCssResolver(INode treeRoot, MediaDeviceDescription mediaDeviceDescription, ResourceResolver resourceResolver) {
         this.deviceDescription = mediaDeviceDescription;
-        collectCssDeclarations(treeRoot, resourceResolver, null);
+        collectCssDeclarations(treeRoot, resourceResolver, null, null);
         collectFonts();
     }
 
@@ -119,7 +122,7 @@ public class DefaultCssResolver implements ICssResolver {
      */
     public DefaultCssResolver(INode treeRoot, ProcessorContext context) {
         this.deviceDescription = context.getDeviceDescription();
-        collectCssDeclarations(treeRoot, context.getResourceResolver(), context.getCssContext());
+        collectCssDeclarations(treeRoot, context.getResourceResolver(), context.getCssContext(), context);
         collectFonts();
     }
 
@@ -326,15 +329,18 @@ public class DefaultCssResolver implements ICssResolver {
         }
     }
 
-    /**
-     * Collects CSS declarationss.
-     *
-     * @param rootNode the root node
-     * @param resourceResolver the resource resolver
-     * @param cssContext the CSS context
-     */
-    private void collectCssDeclarations(INode rootNode, ResourceResolver resourceResolver, CssContext cssContext) {
+    private void collectCssDeclarations(INode rootNode, ResourceResolver resourceResolver, CssContext cssContext,
+            ProcessorContext context) {
+
         cssStyleSheet = new CssStyleSheet();
+        if (context != null && context.getDIContainer().isRegistered(PredefinedCssHandler.class)) {
+            PredefinedCssHandler predefinedCssHandler = context.getDIContainer().getInstance(PredefinedCssHandler.class);
+            if (predefinedCssHandler != null) {
+                final String predefinedCss = predefinedCssHandler.getPredefinedCss();
+                cssStyleSheet.appendCssStyleSheet(
+                        CssStyleSheetParser.parse(predefinedCss, resourceResolver.getBaseUri()));
+            }
+        }
         LinkedList<INode> q = new LinkedList<>();
         q.add(rootNode);
         while (!q.isEmpty()) {
@@ -347,7 +353,11 @@ public class DefaultCssResolver implements ICssResolver {
                         CssStyleSheet styleSheet = CssStyleSheetParser.parse(styleData, resourceResolver.getBaseUri());
                         styleSheet = wrapStyleSheetInMediaQueryIfNecessary(element, styleSheet);
                         cssStyleSheet.appendCssStyleSheet(styleSheet);
-                        // TODO DEVSIX-10371 throw functionality event here
+                        if (context != null) {
+                            final SequenceId sequenceId = context.getSequenceIdHandler().getSequenceId();
+                            EventManager.getInstance().onEvent(
+                                    PdfHtmlFunctionalityEvent.createTagStyleFunctionalityEvent(sequenceId));
+                        }
                     }
                 } else if (CssUtils.isStyleSheetLink(element)) {
                     String styleSheetUri = element.getAttribute(AttributeConstants.HREF);

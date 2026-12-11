@@ -326,4 +326,15 @@ public class AbsolutePositionTest extends ExtendedHtmlConversionITextTest {
     public void absPosContainerSpansAcrossMultiplePagesTest() throws IOException, InterruptedException {
         convertToPdfAndCompare("absPosContainerSpansAcrossMultiplePages", SOURCE_FOLDER, DESTINATION_FOLDER);
     }
+
+    @Test
+    public void absolutePositionedElementAfterSplitFloatTest() throws IOException, InterruptedException {
+        convertToPdfAndCompare("absolutePositionedElementAfterSplitFloat", SOURCE_FOLDER, DESTINATION_FOLDER);
+    }
+
+    @Test
+    @LogMessages(messages = @LogMessage(messageTemplate = IoLogMessageConstant.CLIP_ELEMENT))
+    public void absolutePositionedChildAfterFloatSplitWithoutOverflowTest() throws IOException, InterruptedException {
+        convertToPdfAndCompare("absolutePositionedChildAfterFloatSplitWithoutOverflow", SOURCE_FOLDER, DESTINATION_FOLDER);
+    }
 }
